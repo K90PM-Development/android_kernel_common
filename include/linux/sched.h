@@ -873,17 +873,6 @@ struct task_struct {
 	int				normal_prio;
 	unsigned int			rt_priority;
 
-#if defined(CONFIG_SYSVIPC) && !defined(__BINDGEN__)
-	union {
-		char __kabi_ignored_0;
-		struct sysv_sem			sysvsem;
-	}__attribute__((packed));
-	union {
-		char __kabi_ignored_1;
-		struct sysv_shm			sysvshm;
-	}__attribute__((packed));
-#endif
-
 	struct sched_entity		se;
 	struct sched_rt_entity		rt;
 	struct sched_dl_entity		dl;
@@ -1191,8 +1180,7 @@ struct task_struct {
 	struct nameidata		*nameidata;
 
 #ifdef CONFIG_SYSVIPC
-	// struct sysv_sem			sysvsem;
-	// struct sysv_shm			sysvshm;
+	/* sysvsem and sysvshm live in ANDROID_KABI_RESERVE(4..6) below */
 #endif
 #ifdef CONFIG_DETECT_HUNG_TASK
 	unsigned long			last_switch_count;
@@ -1665,9 +1653,16 @@ struct task_struct {
 		unsigned	user_dumpable:1;
 		});
 
+#ifdef CONFIG_SYSVIPC
+	ANDROID_KABI_USE(4, struct sysv_sem sysvsem);
+	_ANDROID_KABI_REPLACE(
+		ANDROID_KABI_RESERVE(5); ANDROID_KABI_RESERVE(6),
+		struct sysv_shm sysvshm);
+#else
 	ANDROID_KABI_RESERVE(4);
 	ANDROID_KABI_RESERVE(5);
 	ANDROID_KABI_RESERVE(6);
+#endif
 	ANDROID_KABI_RESERVE(7);
 	ANDROID_KABI_RESERVE(8);
 
